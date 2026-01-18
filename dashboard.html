@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="logo-container">
+  <a href="https://www.elliatt.com">
+  <img src="vaskia.png" class="logo" alt="Company Logo"></a>
+</div>
+
+<div class="dashboard">
+
+<div class="profile-card">
+<h1 id="welcome"></h1>
+<p class="earnings-label">Total Earnings</p>
+<p class="earnings-amount" id="totalEarnings"></p>
+<button onclick="logout()">Logout</button>
+</div>
+
+<div class="analytics-grid">
+<div class="analytics-card"><h3>Views</h3><p id="views"></p></div>
+<div class="analytics-card"><h3>Orders</h3><p id="orders"></p></div>
+<div class="analytics-card"><h3>Pending</h3><p id="pending"></p></div>
+<div class="analytics-card"><h3>Completed</h3><p id="completed"></p></div>
+<div class="analytics-card"><h3>Delivered</h3><p id="delivered"></p></div>
+</div>
+
+<div class="charts">
+<canvas id="viewsChart"></canvas>
+<canvas id="ordersChart"></canvas>
+</div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+const email = localStorage.getItem("currentUserEmail");
+if(!email) location.href="login.html";
+
+const app = initializeApp({
+  apiKey:"AIzaSyBcne7z9SBX6AjjLb4jZsWDsQkIi9FcVRM",
+  projectId:"vaskiajewelry-106b9"
+});
+const db = getFirestore(app);
+
+const ref = doc(db,"creators",email);
+let vChart,oChart;
+
+const fmt=n=>Number(n||0).toLocaleString();
+
+onSnapshot(ref,s=>{
+const c=s.data();
+welcome.textContent=`Welcome, ${c.firstName}`;
+totalEarnings.textContent=`$${fmt(c.totalEarnings)}`;
+views.textContent=fmt(c.views);
+orders.textContent=fmt(c.orders);
+pending.textContent=fmt(c.pending);
+completed.textContent=fmt(c.completed);
+delivered.textContent=fmt(c.delivered);
+
+if(!vChart){
+vChart=new Chart(viewsChart,{type:"line",
+data:{labels:["Views"],datasets:[{data:[c.views]}]}
+});
+}else{vChart.data.datasets[0].data=[c.views];vChart.update();}
+
+if(!oChart){
+oChart=new Chart(ordersChart,{type:"bar",
+data:{labels:["Pending","Completed","Delivered"],
+datasets:[{data:[c.pending,c.completed,c.delivered]}]}
+});
+}else{oChart.data.datasets[0].data=[c.pending,c.completed,c.delivered];oChart.update();}
+});
+</script>
+
+<script>
+function logout(){
+localStorage.removeItem("currentUserEmail");
+location.href="login.html";
+}
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Creator's Login</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+    window.initFirebase = () => {
+     const firebaseConfig = {
+    apiKey: "AIzaSyBcne7z9SBX6AjjLb4jZsWDsQkIi9FcVRM",
+    authDomain: "vaskiajewelry-106b9.firebaseapp.com",
+    projectId: "vaskiajewelry-106b9",
+    storageBucket: "vaskiajewelry-106b9.firebasestorage.app",
+    messagingSenderId: "1034699473974",
+    appId: "1:1034699473974:web:66de11270e42e3f6720497",
+    measurementId: "G-5RWRZ8NYKF"
+  };
+
+      const app = initializeApp(firebaseConfig);
+      window.db = getFirestore(app);
+    };
+
+    initFirebase();
+  </script>
+</head>
+
+<body>
+
+  <!-- LOGO -->
+ <div class="logo-container">
+  <a href="https://www.angara.com">
+  <img src="vaskia.png" class="logo" alt="Company Logo"></a>
+</div>
+
+  <!-- LOGIN FORM -->
+  <div class="form-container">
+    <form id="loginForm">
+
+      <h2 style="text-align:center;margin-bottom:20px;">Creator Login</h2>
+
+      <input
+        type="email"
+        id="email"
+        placeholder="Email Address"
+        required
+      >
+
+      <button type="submit">Login</button>
+
+      <p style="text-align:center;margin-top:15px;font-size:14px;">
+        New creator? <a href="index.html">Sign up</a>
+      </p>
+
+    </form>
+  </div>
+
+  <!-- LOGIN LOGIC -->
+  <script type="module">
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+    const form = document.getElementById("loginForm");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+
+      if (!email) return;
+
+      try {
+        const ref = doc(window.db, "creators", email);
+        const snap = await getDoc(ref);
+
+        if (!snap.exists()) {
+          alert("Creator not found. Please sign up.");
+          return;
+        }
+
+        // Save login
+        localStorage.setItem("currentUserEmail", email);
+
+        // Redirect
+        window.location.href = "dashboard.html";
+
+      } catch (err) {
+        console.error(err);
+        alert("Login failed. Try again.");
+      }
+    });
+  </script>
+
+</body>
+</html>
+
+

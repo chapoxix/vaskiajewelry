@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+<link rel="stylesheet" href="style.css">
+
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+
+<script>
+  emailjs.init("UyzeXljFDN49zm4UR");
+
+  function sendWelcomeEmail(email, firstName) {
+    emailjs.send(
+      "service_8kop1ex",
+      "template_ovsc3rc",
+      {
+        to_email: email,
+        first_name: firstName
+      }
+    )
+    .then(() => alert("Welcome email sent ✅"))
+    .catch(err => {
+      console.error(err);
+      alert("Failed to send welcome email ❌");
+    });
+  }
+
+  function sendTrackingEmail(email, firstName) {
+    emailjs.send(
+      "service_8kop1ex",
+      "template_2r1zcln",
+      {
+        to_email: email,
+        first_name: firstName,
+        tracking_link: "Https://tools.usps.com/go/TrackConfirmAction_input?strOrigTrackNum=RA345617330US",
+        campaign_name: "Vaskia Creator Campaign"
+      }
+    )
+    .then(() => alert("Tracking details sent ✅"))
+    .catch(err => {
+      console.error(err);
+      alert("Failed to send tracking email ❌");
+    });
+  }
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+  import { getFirestore, collection, doc, onSnapshot, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+ const firebaseConfig = {
+    apiKey: "AIzaSyBcne7z9SBX6AjjLb4jZsWDsQkIi9FcVRM",
+    authDomain: "vaskiajewelry-106b9.firebaseapp.com",
+    projectId: "vaskiajewelry-106b9",
+    storageBucket: "vaskiajewelry-106b9.firebasestorage.app",
+    messagingSenderId: "1034699473974",
+    appId: "1:1034699473974:web:66de11270e42e3f6720497",
+    measurementId: "G-5RWRZ8NYKF"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const select = document.getElementById("creatorSelect");
+
+  async function fetchCreator(email) {
+    const snap = await getDoc(doc(db, "creators", email));
+    return snap.data();
+  }
+
+  function updateCreator(email, metrics) {
+    return updateDoc(doc(db, "creators", email), metrics);
+  }
+
+  onSnapshot(collection(db, "creators"), snapshot => {
+    select.innerHTML = `<option value="">-- Select Creator --</option>`;
+    snapshot.forEach(docSnap => {
+      const c = docSnap.data();
+      select.innerHTML += `<option value="${docSnap.id}">
+        ${c.firstName} ${c.lastName} (${c.email})
+      </option>`;
+    });
+  });
+
+  select.addEventListener("change", async () => {
+    const email = select.value;
+    if (!email) return;
+
+    const c = await fetchCreator(email);
+    document.getElementById("totalEarningsInput").value = c.totalEarnings || 0;
+    document.getElementById("creatorViewsInput").value = c.views || 0;
+    document.getElementById("creatorOrdersInput").value = c.orders || 0;
+    document.getElementById("ordersPendingInput").value = c.pending || 0;
+    document.getElementById("ordersCompletedInput").value = c.completed || 0;
+    document.getElementById("ordersDeliveredInput").value = c.delivered || 0;
+  });
+
+  document.getElementById("saveButton").addEventListener("click", async () => {
+    const email = select.value;
+    if (!email) return alert("Select a creator first.");
+
+    await updateCreator(email, {
+      totalEarnings: Number(document.getElementById("totalEarningsInput").value),
+      views: Number(document.getElementById("creatorViewsInput").value),
+      orders: Number(document.getElementById("creatorOrdersInput").value),
+      pending: Number(document.getElementById("ordersPendingInput").value),
+      completed: Number(document.getElementById("ordersCompletedInput").value),
+      delivered: Number(document.getElementById("ordersDeliveredInput").value)
+    });
+
+    alert("Metrics updated successfully!");
+  });
+
+  document.getElementById("sendWelcomeBtn").addEventListener("click", async () => {
+    const email = select.value;
+    if (!email) return alert("Select a creator first");
+    const creator = await fetchCreator(email);
+    sendWelcomeEmail(creator.email, creator.firstName);
+  });
+
+  document.getElementById("sendTrackingBtn").addEventListener("click", async () => {
+    const email = select.value;
+    if (!email) return alert("Select a creator first");
+    const creator = await fetchCreator(email);
+    sendTrackingEmail(creator.email, creator.firstName);
+  });
+</script>
+</head>
+
+<body>
+
+<div class="logo-container">
+  <img src="vaskia.png" alt="Company Logo" class="logo">
+</div>
+
+<div class="dashboard">
+  <main class="main">
+    <h1>Admin Dashboard</h1>
+
+    <div class="profile-card">
+      <h2>Select Creator</h2>
+      <select id="creatorSelect">
+        <option value="">-- Select Creator --</option>
+      </select>
+    </div>
+
+    <button id="sendWelcomeBtn">Send Welcome Email</button>
+    <button id="sendTrackingBtn">Send Tracking Details</button>
+
+    <div class="profile-card">
+      <h2>Edit Metrics</h2>
+      <label>Total Earnings ($):
+        <input type="number" id="totalEarningsInput">
+      </label>
+    </div>
+
+    <div class="analytics-grid">
+      <div class="analytics-card"><h3>Creator Views</h3><input type="number" id="creatorViewsInput"></div>
+      <div class="analytics-card"><h3>Creator Orders</h3><input type="number" id="creatorOrdersInput"></div>
+      <div class="analytics-card"><h3>Orders Pending</h3><input type="number" id="ordersPendingInput"></div>
+      <div class="analytics-card"><h3>Orders Completed</h3><input type="number" id="ordersCompletedInput"></div>
+      <div class="analytics-card"><h3>Orders Delivered</h3><input type="number" id="ordersDeliveredInput"></div>
+    </div>
+
+    <button id="saveButton">Save Changes</button>
+  </main>
+</div>
+
+</body>
+</html>
+
+

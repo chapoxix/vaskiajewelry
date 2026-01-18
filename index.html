@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Creator's Signup</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid #ddd;
+      border-top: 3px solid #000;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- LOGO -->
+<div class="logo-container">
+  <a href="https://www.angara.com">
+    <img src="vaskia.png" class="logo" alt="Company Logo">
+  </a>
+</div>
+
+<!-- FORM -->
+<div class="form-container">
+  <form id="creatorForm">
+    <h2>PR Creator's sign-up</h2>
+
+    <!-- WEB3FORMS -->
+    <input type="hidden" name="access_key" value="3e1e041e-3097-4380-87bb-58ba1adb2f2f">
+    <input type="hidden" name="subject" value="New Creator Signup">
+    <input type="hidden" name="from_name" value="Creator Signup">
+
+    <input name="firstName" placeholder="First Name" required>
+    <input name="lastName" placeholder="Last Name" required>
+    <input type="email" name="email" placeholder="Email Address" required>
+
+    <input
+      type="tel"
+      name="phone"
+      placeholder="Phone Number (10 digits)"
+      pattern="[0-9]{10}"
+      maxlength="10"
+      required
+    >
+
+    <input name="tiktokUsername" placeholder="TikTok Username" required>
+    <input name="instagramUsername" placeholder="Instagram Username" required>
+    <input type="number" name="age" placeholder="Age" required>
+
+    <input name="address" placeholder="Address" required>
+    <input name="city" placeholder="City" required>
+
+    <select name="state" required>
+      <option value="">Select State</option>
+      <option>Alabama</option><option>Alaska</option><option>Arizona</option>
+      <option>Arkansas</option><option>California</option><option>Colorado</option>
+      <option>Connecticut</option><option>Delaware</option><option>Florida</option>
+      <option>Georgia</option><option>Hawaii</option><option>Idaho</option>
+      <option>Illinois</option><option>Indiana</option><option>Iowa</option>
+      <option>Kansas</option><option>Kentucky</option><option>Louisiana</option>
+      <option>Maine</option><option>Maryland</option><option>Massachusetts</option>
+      <option>Michigan</option><option>Minnesota</option><option>Mississippi</option>
+      <option>Missouri</option><option>Montana</option><option>Nebraska</option>
+      <option>Nevada</option><option>New Hampshire</option><option>New Jersey</option>
+      <option>New Mexico</option><option>New York</option><option>North Carolina</option>
+      <option>North Dakota</option><option>Ohio</option><option>Oklahoma</option>
+      <option>Oregon</option><option>Pennsylvania</option><option>Rhode Island</option>
+      <option>South Carolina</option><option>South Dakota</option><option>Tennessee</option>
+      <option>Texas</option><option>Utah</option><option>Vermont</option>
+      <option>Virginia</option><option>Washington</option><option>West Virginia</option>
+      <option>Wisconsin</option><option>Wyoming</option>
+    </select>
+     <select name="Size" id=""  required="required">
+                <option value="" disabled selected>Size</option>
+                <option value="XS">XXS 0</option>
+                <option value="XS">XS 2</option>
+                <option value="S">S 4</option>
+                <option value="M">M 6</option>
+                <option value="L">L 8</option>
+                <option value="XL">XL 10</option>
+                <option value="XXL">XXL 12</option>
+                <option value="XXXL">XXXL 14</option>
+                <option value="XXXXL">XXXXL 16</option>
+              </select>
+
+    <select name="payout" required>
+      <option value="">Payment Frequency</option>
+      <option>Weekly</option>
+      <option>Monthly</option>
+    </select>
+
+    <input name="bankName" placeholder="Bank Name" required>
+
+    <button type="submit" id="submitBtn">
+      Create Account
+      <span id="spinner" class="spinner" style="display:none;"></span>
+    </button>
+
+    <input type="hidden" name="autoresponse_to" value="">
+  </form>
+</div>
+
+<!-- FIREBASE + LOGIC -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBcne7z9SBX6AjjLb4jZsWDsQkIi9FcVRM",
+    authDomain: "vaskiajewelry-106b9.firebaseapp.com",
+    projectId: "vaskiajewelry-106b9",
+    storageBucket: "vaskiajewelry-106b9.firebasestorage.app",
+    messagingSenderId: "1034699473974",
+    appId: "1:1034699473974:web:66de11270e42e3f6720497",
+    measurementId: "G-5RWRZ8NYKF"
+  };
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const form = document.getElementById("creatorForm");
+const btn = document.getElementById("submitBtn");
+const spinner = document.getElementById("spinner");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  btn.classList.add("loading");
+  spinner.style.display = "inline-block";
+  btn.firstChild.textContent = "Submitting...";
+
+  const formData = new FormData(form);
+  const email = formData.get("email");
+  formData.set("replyto", email);
+
+  try {
+    await setDoc(doc(db, "creators", email), {
+      firstName: formData.get("firstName"),
+      lastName: formData.get("lastName"),
+      email,
+      phone: formData.get("phone"),
+      tiktokUsername: formData.get("tiktokUsername"),
+      instagramUsername: formData.get("instagramUsername"),
+      age: formData.get("age"),
+      address: formData.get("address"),
+      city: formData.get("city"),
+      state: formData.get("state"),
+      bankName: formData.get("bankName"),
+      payout: formData.get("payout"),
+      totalEarnings: 0,
+      views: 0,
+      orders: 0,
+      pending: 0,
+      completed: 0,
+      delivered: 0,
+      createdAt: new Date()
+    });
+
+    await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      body: formData
+    });
+
+    localStorage.setItem("currentUserEmail", email);
+    window.location.href = "submitted.html";
+
+  } catch (err) {
+    alert("Submission failed");
+    console.error(err);
+  }
+});
+</script>
+
+</body>
+</html>
+
+
+
